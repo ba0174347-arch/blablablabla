@@ -1,351 +1,236 @@
 
-// ================================
-// SELECT ELEMENTS
-// ================================
-
+// عناصر المشروع
 const productsContainer = document.getElementById("productsContainer");
-
-const products = Array.from(
-    document.querySelectorAll(".product-card")
-);
+const products = Array.from(document.querySelectorAll(".product-card"));
 
 const categoryButtons = document.querySelectorAll(".category-btn");
-
 const searchInput = document.getElementById("searchInput");
-
-const priceInput = document.getElementById("priceInput");
-
 const priceRange = document.getElementById("priceRange");
-
 const priceValue = document.getElementById("priceValue");
-
 const sortSelect = document.getElementById("sortSelect");
 
 const productsCount = document.getElementById("productsCount");
-
 const noProducts = document.getElementById("noProducts");
 
+// عناصر نافذة التفاصيل
+const detailsOverlay = document.getElementById("detailsOverlay");
+const closeDetails = document.getElementById("closeDetails");
 
-// ================================
-// FILTER VARIABLES
-// ================================
+const detailsImage = document.getElementById("detailsImage");
+const detailsName = document.getElementById("detailsName");
+const detailsCategory = document.getElementById("detailsCategory");
+const detailsRating = document.getElementById("detailsRating");
+const detailsSpecs = document.getElementById("detailsSpecs");
+
+const detailsPrice = document.getElementById("detailsPrice");
+const detailsShipping = document.getElementById("detailsShipping");
+const detailsTotal = document.getElementById("detailsTotal");
+
+const detailsCartBtn = document.getElementById("detailsCartBtn");
 
 let selectedCategory = "all";
+let selectedProduct = null;
 
-
-// ================================
-// GET DATA FROM HTML
-// ================================
-
+// قراءة بيانات المنتج من HTML
 function getProductData(product) {
-
     return {
-
         name: product.dataset.name,
-
-        rat: Number(product.dataset.rat),
-
-        image: product.dataset.image,
-
         price: Number(product.dataset.price),
-
+        rating: product.dataset.rat,
+        reviews: product.dataset.reveiws,
         category: product.dataset.categorye,
-
-        reviews: Number(product.dataset.reveiws)
-
+        image: product.dataset.image,
+        shipping: Number(product.dataset.shipping),
+        specs: product.dataset.specs
     };
-
 }
 
-
-// ================================
-// MAIN FILTER FUNCTION
-// ================================
-
+// فلترة المنتجات
 function filterProducts() {
-
     const searchText = searchInput.value.toLowerCase().trim();
+    const maxPrice = Number(priceRange.value);
 
-    const maxPrice = priceInput.value === ""
-        ? Infinity
-        : Number(priceInput.value);
-
-    let filteredProducts = products.filter(product => {
-
+    let visibleProducts = products.filter(product => {
         const data = getProductData(product);
 
-        // Category Filter
-        const matchCategory =
+        const matchesCategory =
             selectedCategory === "all" ||
             data.category === selectedCategory;
 
-        // Search Filter
-        const matchSearch =
+        const matchesSearch =
             data.name.toLowerCase().includes(searchText);
 
-        // Price Filter
-        const matchPrice =
+        const matchesPrice =
             data.price <= maxPrice;
 
-        return matchCategory && matchSearch && matchPrice;
-
+        return matchesCategory && matchesSearch && matchesPrice;
     });
 
-
-    // ================================
-    // SORT PRODUCTS
-    // ================================
-
+    // ترتيب المنتجات
     if (sortSelect.value === "low") {
-
-        filteredProducts.sort((a, b) => {
-
-            return getProductData(a).price -
-                   getProductData(b).price;
-
-        });
-
+        visibleProducts.sort((a, b) =>
+            getProductData(a).price - getProductData(b).price
+        );
     }
 
-    else if (sortSelect.value === "high") {
-
-        filteredProducts.sort((a, b) => {
-
-            return getProductData(b).price -
-                   getProductData(a).price;
-
-        });
-
+    if (sortSelect.value === "high") {
+        visibleProducts.sort((a, b) =>
+            getProductData(b).price - getProductData(a).price
+        );
     }
 
-    else if (sortSelect.value === "rating") {
-
-        filteredProducts.sort((a, b) => {
-
-            return getProductData(b).rat -
-                   getProductData(a).rat;
-
-        });
-
+    if (sortSelect.value === "rating") {
+        visibleProducts.sort((a, b) =>
+            Number(getProductData(b).rating) -
+            Number(getProductData(a).rating)
+        );
     }
 
-
-    // ================================
-    // HIDE ALL PRODUCTS
-    // ================================
-
+    // إخفاء كل المنتجات أولاً
     products.forEach(product => {
-
         product.style.display = "none";
-
     });
 
-
-    // ================================
-    // SHOW FILTERED PRODUCTS
-    // ================================
-
-    filteredProducts.forEach(product => {
-
+    // عرض المنتجات المطابقة
+    visibleProducts.forEach(product => {
         product.style.display = "flex";
-
         productsContainer.appendChild(product);
-
     });
-
-
-    // ================================
-    // UPDATE PRODUCTS COUNT
-    // ================================
 
     productsCount.textContent =
-        `Showing ${filteredProducts.length} products`;
+        `Showing ${visibleProducts.length} products`;
 
-
-    // ================================
-    // NO PRODUCTS MESSAGE
-    // ================================
-
-    if (filteredProducts.length === 0) {
-
-        noProducts.style.display = "block";
-
-    } else {
-
-        noProducts.style.display = "none";
-
-    }
-
+    noProducts.style.display =
+        visibleProducts.length === 0 ? "block" : "none";
 }
 
-
-// ================================
-// CATEGORY FILTER
-// ================================
-
+// الضغط على Category
 categoryButtons.forEach(button => {
-
     button.addEventListener("click", () => {
 
-        // Remove active from all buttons
-
         categoryButtons.forEach(btn => {
-
             btn.classList.remove("active");
-
         });
-
-
-        // Add active to clicked button
 
         button.classList.add("active");
 
-
-        // Get selected category
-
         selectedCategory = button.dataset.category;
 
-
-        // Apply filters
-
         filterProducts();
-
     });
-
 });
 
+// البحث
+searchInput.addEventListener("input", filterProducts);
 
-// ================================
-// SEARCH FILTER
-// ================================
-
-searchInput.addEventListener("input", () => {
-
-    filterProducts();
-
-});
-
-
-// ================================
-// PRICE RANGE FILTER
-// ================================
-
+// تحديد السعر
 priceRange.addEventListener("input", () => {
-
-    priceInput.value = priceRange.value;
-
     priceValue.textContent = `$${priceRange.value}`;
-
     filterProducts();
-
 });
 
+// الترتيب
+sortSelect.addEventListener("change", filterProducts);
 
-// ================================
-// PRICE INPUT FILTER
-// ================================
+// فتح تفاصيل المنتج
+function openProductDetails(product) {
+    const data = getProductData(product);
 
-priceInput.addEventListener("input", () => {
+    selectedProduct = product;
 
-    if (priceInput.value === "") {
+    detailsImage.src = data.image;
+    detailsImage.alt = data.name;
 
-        priceValue.textContent = "Any price";
+    detailsName.textContent = data.name;
+    detailsCategory.textContent = data.category;
+    detailsRating.textContent =
+        `★ ${data.rating} (${data.reviews} reviews)`;
 
-        filterProducts();
+    detailsSpecs.textContent = data.specs;
 
-        return;
+    detailsPrice.textContent = `$${data.price}`;
+    detailsShipping.textContent = `$${data.shipping}`;
+    detailsTotal.textContent =
+        `$${data.price + data.shipping}`;
 
+    detailsOverlay.classList.add("show");
+
+    document.body.style.overflow = "hidden";
+}
+
+// الضغط على صورة المنتج
+productsContainer.addEventListener("click", event => {
+    const image = event.target.closest(".product-image");
+
+    if (image) {
+        const product = image.closest(".product-card");
+        openProductDetails(product);
     }
-
-    let value = Number(priceInput.value);
-
-    value = Math.max(0, Math.min(900, value));
-
-    priceRange.value = value;
-
-    priceValue.textContent = `$${value}`;
-
-    filterProducts();
-
 });
 
-
-// ================================
-// SORT FILTER
-// ================================
-
-sortSelect.addEventListener("change", () => {
-
-    filterProducts();
-
-});
-
-
-// ================================
-// ADD TO CART & VIEW BUTTONS
-// ================================
-
-productsContainer.addEventListener("click", (event) => {
-
-    const cartButton = event.target.closest(".cart-btn");
-
+// الضغط على زر View
+productsContainer.addEventListener("click", event => {
     const viewButton = event.target.closest(".view-btn");
 
-
-    // ================================
-    // ADD TO CART
-    // ================================
-
-    if (cartButton) {
-
-        const originalText = "Add to Cart";
-
-        cartButton.textContent = "Added ✓";
-
-        cartButton.classList.add("added");
-
-        setTimeout(() => {
-
-            cartButton.textContent = originalText;
-
-            cartButton.classList.remove("added");
-
-        }, 1500);
-
-    }
-
-
-    // ================================
-    // VIEW PRODUCT
-    // ================================
-
     if (viewButton) {
-
-        const card = viewButton.closest(".product-card");
-
-        const data = getProductData(card);
-
-        alert(
-
-            `Product: ${data.name}\n` +
-
-            `Category: ${data.category}\n` +
-
-            `Price: $${data.price}\n` +
-
-            `Rating: ${data.rat}\n` +
-
-            `Reviews: ${data.reviews}`
-
-        );
-
+        const product = viewButton.closest(".product-card");
+        openProductDetails(product);
     }
-
 });
 
+// إغلاق نافذة التفاصيل
+function closeProductDetails() {
+    detailsOverlay.classList.remove("show");
+    document.body.style.overflow = "";
+}
 
-// ================================
-// INITIAL DISPLAY
-// ================================
+closeDetails.addEventListener("click", closeProductDetails);
 
+// الإغلاق عند الضغط خارج النافذة
+detailsOverlay.addEventListener("click", event => {
+    if (event.target === detailsOverlay) {
+        closeProductDetails();
+    }
+});
+
+// الإغلاق بزر Escape
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeProductDetails();
+    }
+});
+
+// إضافة المنتج إلى السلة
+function addToCart(button) {
+    const originalText = button.textContent;
+
+    button.textContent = "Added ✓";
+    button.classList.add("added");
+
+    button.disabled = true;
+
+    setTimeout(() => {
+        button.textContent = originalText;
+        button.classList.remove("added");
+        button.disabled = false;
+    }, 1500);
+}
+
+// أزرار Add to Cart الموجودة في الكروت
+productsContainer.addEventListener("click", event => {
+    const cartButton = event.target.closest(".cart-btn");
+
+    if (cartButton) {
+        addToCart(cartButton);
+    }
+});
+
+// زر إضافة المنتج من نافذة التفاصيل
+detailsCartBtn.addEventListener("click", () => {
+    if (!selectedProduct) return;
+
+    addToCart(detailsCartBtn);
+});
+
+// تشغيل الفلترة عند فتح الموقع
 filterProducts();
